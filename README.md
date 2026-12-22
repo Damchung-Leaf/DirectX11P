@@ -6,8 +6,12 @@
 - Visual Studio 2026
 - MSVC v145
 - Windows SDK 10.0.x
+- C++ 20
+- HLSL (Shader Model 5.0)
 
----
+## Prerequisites
+- Basic C++ Programming
+
 ## Chapter
 0\. 개발 환경 및 DirectX 11  
 &emsp; -  
