@@ -14,7 +14,8 @@
 
 ## Chapter
 0\. 개발 환경 및 DirectX 11  
-&emsp; -  
+&emsp; -  Environment Settings  
+&emsp; - DirectX 11  
 1\. 그래픽스 연산  
 &emsp; - Vector  
 &emsp; - Matrix  
