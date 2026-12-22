@@ -1,5 +1,5 @@
 # DirectX 11 Project
-> Studying DirectX 11 with AI Contents.
+> Learning DirectX 11 through AI-assisted study, implementation and experimentation.
 
 ## Environment
 - Windows 10/11 x64
