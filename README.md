@@ -1,138 +1,59 @@
-# DirectX 11 실험 노트
+# DirectX 11 Project
+> Studying DirectX 11 with AI Contents.
 
-Windows 10/11 x64 · Visual Studio 2026 · MSVC v145 · Windows SDK 10.0 계열 · C++20
+## Environment
+- Windows 10/11 x64
+- Visual Studio 2026
+- MSVC v145
+- Windows SDK 10.0.x
 
-책 없이 실험할 수 있도록 구성한 첫 단원이다. 00~08 실습과 09~10의 화면 출력 코드를 제공한다. 09~46의 세부 수업은 앞으로 작성할 항목으로, 아래에는 각 장의 실험 목표를 담았다.
-
-## 00. 빌드와 실행 분리하기
-
-1. Visual Studio Installer의 수정 메뉴에서 C++를 사용한 데스크톱 개발, 최신 MSVC x64/x86 빌드 도구, Windows SDK를 확인한다. 기존 게임 개발 워크로드에 컴파일러와 SDK가 있다면 중복 설치할 필요가 없다.
-2. ZIP을 풀고 DX11Lab.sln을 연다. Debug / x64를 선택한다. 두 프로젝트에 각각 main이 있으므로 두 cpp를 한 프로젝트에 함께 넣지 않는다.
-3. 솔루션 탐색기에서 Hello **프로젝트만** 우클릭해 빌드한다. 시작 프로젝트로 설정하고 Ctrl+F5로 실행한다. C++ console OK가 기준이다.
-4. MathWindow를 같은 방법으로 빌드하고 시작 프로젝트로 지정한다. 콘솔에 PASS 5개가 출력되고 파란 창이 열린다. 창을 클릭하고 ←, →로 15도씩 회전한다. R은 초기화, Esc는 종료다.
-5. 수학만 실행하려면 빌드 후 솔루션 폴더의 PowerShell에서 `.\\bin\\Debug\\MathWindow.exe --math`를 실행한다. 실행 시 GPU를 사용하지 않는 모드이며 빌드에는 여전히 Windows SDK가 필요하다.
-
-기존 프로젝트를 유지한다면 C++ 콘솔 앱의 자동 생성된 cpp 내용을 Main.cpp로 교체한다. 문자 집합은 유니코드, 미리 컴파일된 헤더는 사용 안 함, 하위 시스템은 콘솔로 설정한다. 그래픽 도구와 별도 Effects 패키지는 이 예제에서 요구하지 않는다.
-
-### 실패 지점 구별
-
-|증상|확인할 내용|
-|---|---|
-|빌드 메뉴에 프로젝트가 없음|빈 솔루션 아래에 C++ 프로젝트가 있는지 확인한다.|
-|MSB8020 / MSB8036|각각 v145 도구 집합과 Windows SDK 설치 또는 프로젝트 대상 버전을 확인한다.|
-|C1083|누락 파일명을 확인한다. iostream은 MSVC, windows.h와 d3d11.h는 Windows SDK 경로부터 점검한다.|
-|C1010|기존 프로젝트에서 미리 컴파일된 헤더 사용 설정을 확인한다.|
-|LNK2019 또는 LNK1561|오류에 main이나 WinMain이 있는지 본다. 이 예제는 main, 콘솔 하위 시스템이며 cpp가 빌드에 포함돼야 한다.|
-|LNK2005|자동 생성된 main이 남아 있는지 확인한다.|
-|LNK2019에 D3D11CreateDeviceAndSwapChain 표시|Main.cpp 상단 d3d11.lib 링크 지시문을 확인한다.|
-|실행 시 WARP 표시|하드웨어 장치 생성 실패 후 CPU 소프트웨어 렌더러로 실행된 상태다. 성능 비교에서는 구분한다.|
-
-빌드 출력 첫 오류와 해당 파일명을 기록한다. 편집기 스니펫 목록은 cpp 함수 본문에서 Ctrl+K를 누른 뒤 X로 확인한다. 도구의 코드 조각 관리자에서 Visual C++ 항목을 확인한다.
-
-## 01. 객체의 수명
-
-Hello.cpp는 진입점 하나만 가진다. Main.cpp에서는 ComPtr가 COM 인터페이스의 참조를 관리한다. 함수가 종료되면 지역 ComPtr들이 생성의 역순으로 정리된다. Get은 포인터를 빌려주고 GetAddressOf는 결과를 받을 주소를 제공한다. 재시도할 때는 ReleaseAndGetAddressOf로 기존 참조를 먼저 놓는다. create 람다에서 세 가지 출력값을 찾아보자.
-
-## 02. 창과 입력
-
-WNDCLASSW에 windowProc를 등록하고 CreateWindowW로 HWND를 받는다. PeekMessageW가 큐에서 메시지를 꺼내면 DispatchMessageW가 콜백으로 전달한다. WM_KEYDOWN에서 angle을 바꾼다. 키를 길게 눌렀을 때 여러 번 변하는 것은 키 반복 메시지 때문이다. 각도를 30도 단위로 바꿀 때는 왼쪽의 345도도 330도로 수정한다.
-
-## 03. 시간과 프레임
-
-콘솔의 초 단위 값은 시작 이후 경과 시간이다. 각도가 바뀔 때만 기록하므로 인접 로그의 시간 차이는 프레임 시간이 아니다. Present(1,0)은 수직 동기화를 요청한다. 자동 회전 과제에서는 각 프레임의 steady_clock 차이를 초로 바꾸고 float 각도에 60 × Δt를 더한다. 1초 후 약 60도인지 관찰한다. 최소화 후 복귀 시 누적된 시간이 어떻게 작용하는지 기록한다.
-
-## 04. 장치와 자원
-
-장치는 자원을 만들고 즉시 컨텍스트는 그리기 관련 명령을 제출한다. 스왑 체인은 표시할 버퍼를 관리한다. GetBuffer로 얻은 텍스처에 렌더 타깃 뷰를 만들면 ClearRenderTargetView로 전체 색을 지정할 수 있다. 이 예제는 창 크기를 고정했다. 창 크기 변경은 참조 해제와 ResizeBuffers를 학습한 뒤 추가한다.
-
-## 05. 벡터의 방향을 화면으로 확인하기
-
-단위벡터 n=(1,0,0)과 이를 Z축으로 θ만큼 회전한 l=(cosθ,sinθ,0)을 사용한다. 내적 n·l은 각 성분 곱의 합이므로 cosθ다. 일반 벡터라면 길이의 곱도 포함된다. 각도만 비교하려면 영벡터를 제외하고 정규화한다.
-
-Main.cpp의 XMVector3Dot에서 내적을 구하고 XMVectorSaturate로 [0,1] 범위에 제한한다. 배경 색은 (0.04, 0.08+0.55b, 0.14+0.80b)이다. b는 밝기 계수다. 각도 계산은 CPU에서 수행하고 GPU에는 색을 전달한다. 픽셀 셰이더를 작성하는 단계는 뒤에 있다.
-
-|각도|내적 예상|b 예상|관찰할 점|
-|---|---:|---:|---|
-|0°|1|1|가장 밝은 파랑|
-|60°|0.5|0.5|파랑 채널 0.54|
-|90°|약 0|약 0|기본색|
-|120°|−0.5|0|90도와 같은 기본색|
-|180°|−1|0|내적은 달라도 120도와 같은 색|
-
-실험 A. 오른쪽 키를 한 번씩 4회 누른 뒤 로그와 예상값을 비교한다. 90도에서 작은 음수가 나올 수 있으므로 오차 0.00001 이내를 허용한다.
-
-실험 B. brightness 계산식을 std::abs(dot)으로 교체한다. 60도와 120도에서 밝기가 같은 이유를 설명한다. 절댓값은 뒤쪽 방향도 밝게 만든다. 원래 수식은 뒤쪽을 0으로 처리한다.
-
-외적 X×Y는 +Z다. mathLab의 XMVector3Cross 인수를 바꾸면 −Z가 된다. CHECK로 종료되면 예상 z도 −1로 바꿔 재검증한다.
-
-## 06. 행렬 곱 순서
-
-DirectXMath의 행벡터 규칙으로 점 p=(1,2,0,1)에 두 배 확대 S와 x축 3 이동 T를 적용한다. pST는 (2,4,0)에 3을 더해 (5,4,0)이 된다. pTS는 (4,2,0)을 두 배로 확대해 (8,4,0)이 된다. 이동 거리까지 확대되는지가 차이를 만든다.
-
-실험. 이동량을 5로 바꾼다. 예상값을 고치기 전 CHECK가 난 항목을 기록한다. point T, S then T, T then S의 x값은 각각 6, 7, 12다. 나머지는 변하지 않는다.
-
-## 07. 점과 방향
-
-동차좌표에서 위치의 w는 1, 방향의 w는 0이다. 이동 항에 w를 곱하므로 방향에는 이동이 더해지지 않는다. XMVector3TransformCoord는 입력 w를 1로 간주해 변환 후 원근 나눗셈을 수행한다. XMVector3TransformNormal은 이동 행을 무시한다. 이 예제에서 두 함수에 같은 p를 전달한 이유다. 비균일 확대가 있는 표면의 법선에는 별도로 역전치행렬과 정규화가 필요하다.
-
-## 08. 내 실험 기록
-
-1. 예상값을 먼저 작성한다.
-2. 한 번에 변수 하나만 바꾸고 로그와 화면을 저장한다.
-3. 각도 90도와 180도의 결과가 같을 때 어떤 계산 단계에서 차이가 사라졌는지 적는다.
-4. 실험이 끝나면 원본 수식으로 복원하고 PASS 5개를 확인한다.
-
-|실험|변경한 코드|예측|실측|차이의 원인|실행 환경|
-|---|---|---|---|---|---|
-|내적 60도|기본값|0.5| | | |
-|행렬 순서|이동 5|7과 12| | | |
-
-## 이후 실험 목차
-
-- **09** 장치 생성 / Hardware와 WARP 로그 구분
-- **10** 스왑 체인 / 창 크기 변경 후 타깃 재생성
-- **11** 렌더링 파이프라인 / 한 정점의 좌표를 단계별로 추적
-- **12** HLSL / 정점과 픽셀 셰이더 각각 컴파일
-- **13** 삼각형 / 정점 순서와 컬링 비교
-- **14** 정점·인덱스 버퍼 / 정점 4개로 사각형 그리기
-- **15** 상수 버퍼 / 매 프레임 색 갱신
-- **16** 정육면체 / 깊이 검사 유무 비교
-- **17** 카메라 / 시야각과 물체 크기 비교
-- **18** 조명 / 05의 내적을 픽셀 셰이더로 이전
-- **19** 텍스처 / 점 필터와 선형 필터 비교
-- **20** 블렌딩 / 투명 객체의 그리기 순서 교환
-- **21** 깊이와 스텐실 / 마스크 안쪽에만 그리기
-- **22** 오프스크린 렌더링 / 별도 텍스처에 장면 출력
-- **23** 후처리 / 흑백 변환과 원본 비교
-- **24** 기하 셰이더 / 점을 빌보드로 확장
-- **25** 계산 셰이더 / CPU와 버퍼 덧셈 결과 비교
-- **26** 테셀레이션 / 거리에 따라 분할 수 변경
-- **27** 인스턴싱과 컬링 / 드로우 호출과 가시 객체 수 비교
-- **28** 피킹 / 클릭 지점에서 광선을 만들어 물체 선택
-- **29** 환경 매핑 / 반사 방향으로 큐브맵 조회
-- **30** 법선과 변위 / 실루엣 변화 비교
-- **31** 지형 / 높이맵으로 격자 정점 이동
-- **32** 파티클 / 스트림 출력으로 입자 갱신
-- **33** 그림자 / 깊이 바이어스의 부작용 관찰
-- **34** SSAO / 샘플 반경과 경계 오차 비교
-- **35** 메시 / 정점 공유 전후 메모리 비교
-- **36** 사원수 / 회전 보간 경로 관찰
-- **37** 애니메이션 / 뼈 두 개의 가중치 조절
-- **38** PBR / 거칠기별 반사 비교
-- **39** 지연 렌더링 / G-buffer 채널 시각화
-- **40** GPU 파티클 / Unity VFX와 동일한 초기 조건 사용
-- **41** 영상 처리 / 읽기·쓰기 텍스처 분리
-- **42** 필터 / 가우시안과 양방향 필터의 경계 비교
-- **43** 윤곽선 / Sobel 임계값 비교
-- **44** FFT / 주파수 필터링 전후 복원 오차 측정
-- **45** 프로파일링 / GPU 구간 시간과 CPU 제출 시간 분리
-- **46** 신경망 추론 / 전처리·추론·표시 시간 분리
-
-## 공식 참고 자료
-
-- [Visual Studio C++ 콘솔 프로젝트](https://learn.microsoft.com/en-us/cpp/build/vscpp-step-1-create)
-- [DirectXMath 규약](https://learn.microsoft.com/en-us/windows/win32/dxmath/pg-xnamath-getting-started)
-- [장치와 스왑 체인 생성](https://learn.microsoft.com/en-us/windows/win32/api/d3d11/nf-d3d11-d3d11createdeviceandswapchain)
-- [Visual C++ 코드 조각](https://learn.microsoft.com/en-us/visualstudio/ide/visual-cpp-code-snippets)
-
-검증 범위. 기본 콘솔 코드는 Linux g++로 실행했다. 수학 예상값과 프로젝트 파일 연결을 별도 점검했다. Visual Studio 빌드와 Windows 그래픽 실행은 아직 미확인이다.
+---
+## Chapter
+0\. 개발 환경 및 DirectX 11  
+&emsp; -  
+1\. 그래픽스 연산  
+&emsp; - Vector  
+&emsp; - Matrix  
+&emsp; - Transformation  
+2\. 렌더링  
+&emsp; - DirectX Device & Context  
+&emsp; - Swap Chain & Render Target  
+&emsp; - Rendering Pipeline  
+&emsp; - HLSL Programming  
+&emsp; - Triangle Rendering  
+&emsp; - Vertex & Index Buffer  
+&emsp; - Constant Buffer  
+&emsp; - 3D Cube Rendering  
+&emsp; Camera  
+3\. 조명 및 텍스처  
+&emsp; - Lighting  
+&emsp; - Texture Mapping  
+&emsp; - Alpha Blending  
+&emsp; - Depth & Stencil  
+&emsp; - Render to Texture  
+&emsp; - Post Processing  
+4\. 고급 그래픽스  (미정)  
+&emsp; - Geometry Shader  
+&emsp; - Compute Shader  
+&emsp; - Tessellation  
+&emsp; - Instancing & Culling  
+&emsp; - Ray Casting & Picking  
+&emsp; - Cube Mapping  
+&emsp; - Normal & Displacement Mapping  
+&emsp; - Terrain  
+&emsp; - Particle System  
+&emsp; - Shadow Mapping  
+&emsp; - SSAO  
+&emsp; - Mesh Processing  
+&emsp; - Quaternion  
+&emsp; - Skeletal Animation  
+5\. 기타 과정 (미정)  
+&emsp; - Physically Based Rendering  
+&emsp; - Deferred Rendering  
+&emsp; - GPU Particle Simulation  
+&emsp; - GPU Image Processing  
+&emsp; - Gaussian & Bilateral Filtering  
+&emsp; - Edge Detection & Outline  
+&emsp; - FFT based Image Processing  
+&emsp; - GPU Performance Profiling  
+&emsp; - Neural Network AI  
