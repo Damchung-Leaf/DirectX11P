@@ -102,3 +102,16 @@ Direct3D 동작에 대해서, 하위 객체들을 주로 이용한다.
 | Depth Stencil View | ID3D11DepthStencilView | 깊이 및 스텐실 자원에 대한 접근 제공 |
 
 ### 0.5.3 Graphics Resources
+컴퓨터 그래픽스에서 디스플레이 화면으로 출력하는 과정까지 이용되는 주요 개념은 다음과 같다.
+
+| Resource | Description | 
+| :--- | :--- |
+| Vertex Buffer | 정점 데이터 저장 |
+| Index Buffer | 정점의 연결 순서 저장 |
+| Constant Buffer | 셰이더에서 참조할 상수 데이터 저장 | 
+| Texture | 이미지 및 다차원 데이터 저장 |
+
+> SRV: Shader Resource View  
+> RTV: Render Target View
+> DSV: Depth Stencil View
+> UAV : Unordered Access View
