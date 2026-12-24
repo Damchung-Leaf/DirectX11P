@@ -61,7 +61,7 @@ DirectX 11 기반의 애플리케이션 실습을 위해, C++ 개발에 필요�
 
 각 Chapter는 독립적인 실습 프로젝트로 구성하며, 하나의 솔루션에서 관리한다.  
 
-| concept | Description |
+| Component | Description |
 | :--- | :--- |
 | Solution | 여러 프로젝트를 관리하는 단위 |
 | Project | 소스 코드와 빌드 설정을 관리하는 단위 |
