@@ -112,6 +112,23 @@ Direct3D 동작에 대해서, 하위 객체들을 주로 이용한다.
 | Texture | 이미지 및 다차원 데이터 저장 |
 
 > SRV: Shader Resource View  
-> RTV: Render Target View
-> DSV: Depth Stencil View
-> UAV : Unordered Access View
+> RTV: Render Target View  
+> DSV: Depth Stencil View  
+> UAV : Unordered Access View  
+
+디스플레이에서 렌더링 결과를 텍스처에 저장하고, 후처리 과정에 활용하는 구조는 다음과 같이 나타낼 수 있다.  
+
+```mermaid
+flowchart LR
+	A["Rendering Pass"]
+	B["RTV"]
+	C["Texture Resource"]
+	D["SRV"]
+	E["Post Processing"]
+
+	A ---> B
+	B ---> C
+	C ---> D
+	D ---> E
+
+```
