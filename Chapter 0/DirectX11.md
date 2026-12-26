@@ -116,7 +116,8 @@ Direct3D 동작에 대해서, 하위 객체들을 주로 이용한다.
 > DSV: Depth Stencil View  
 > UAV : Unordered Access View  
 
-디스플레이에서 렌더링 결과를 텍스처에 저장하고, 후처리 과정에 활용하는 구조는 다음과 같이 나타낼 수 있다.  
+디스플레이에서 렌더링 결과를 텍스처에 저장하고, 후처리 과정에 활용하는 구조는 다음과 같은 예시로 나타낼 수 있다.   
+이러한 과정은 같은 텍스처 자원이라도 생성 설정을 구성하면 렌더링 결과를 기록하는 대상과 셰이더를 읽는 대상으로 활용할 수 있음을 보인다.  
 
 ```mermaid
 flowchart LR
@@ -131,4 +132,30 @@ flowchart LR
 	C ---> D
 	D ---> E
 
+```
+
+### 0.5.4 Rendering Pipeline
+컴퓨터 그래픽스에서 디스플레이에 시각화하는 기본적인 렌더링 파이프라인은 다음과 같다.  
+
+```mermaid
+flowchart TD
+	A["Input Assembler"]
+	B["Vertext Shader"]
+	C["Hull Shader"]
+	D["Tessellator"]
+	E["Domain Shader"]
+	F["Geometry Shader"]
+	G["Rasterizer"]
+	H["Pixel Shader"]
+	I["Output Merger"]
+	J["Render Tartget"]
+
+	A --> B
+	B -. 기본 경로 .-> G
+	B --> C --> D --> E
+	E --> F
+	B -. 생락 가능 .-> F
+	F --> G
+	E -.-> G
+	G --> H --> I --> J
 ```
