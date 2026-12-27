@@ -140,7 +140,7 @@ flowchart LR
 ```mermaid
 flowchart TD
 	A["Input Assembler"]
-	B["Vertext Shader"]
+	B["Vertex Shader"]
 	C["Hull Shader"]
 	D["Tessellator"]
 	E["Domain Shader"]
@@ -159,3 +159,17 @@ flowchart TD
 	E -.-> G
 	G --> H --> I --> J
 ```
+
+| Component | Description |
+| :--- | :--- |
+| Input Assembler(IA) | 정점 데이터 및 기하 구조 구성 |
+| Vertex Shader(VS) | 정점 단위의 연산 |
+| Hull Shader(HS) | 테셀레이션 관련 제어 정보 계산 |
+| Tessellator | 패치의 세분화 |
+| Domain Shader(DS) | 세분화된 위치에 대한 정점 정보 계산 |
+| Geometry Shader(GS) | 기하 구조의 생성 및 변형 |
+| Rasterizer | 기하 구조를 화면상의 샘플로 변환 |
+| Pixel Shader(PS) | 픽셀 단위의 출력값 계산 |
+| Output Merger(OM) | 깊이, 스텐실, 블렌딩 등을 반영한 출력 처리 |
+
+### 0.5.5 Shader
