@@ -151,11 +151,11 @@ flowchart TD
 	J["Render Tartget"]
 
 	A --> B
-	B -. 기본 경로 .-> G
+	B -. 생락 가능 .-> F
 	B --> C --> D --> E
 	E --> F
-	B -. 생락 가능 .-> F
 	F --> G
+	B -. 기본 경로 .-> G
 	E -.-> G
 	G --> H --> I --> J
 ```
@@ -173,3 +173,16 @@ flowchart TD
 | Output Merger(OM) | 깊이, 스텐실, 블렌딩 등을 반영한 출력 처리 |
 
 ### 0.5.5 Shader
+
+Shader는 GPU에서 실행되는 프로그램으로, 정점의 위치 변환, 표면의 색상 계산, 
+기하 구조의 변경 및 범용 병렬 연산 등의 작업을 수행한다.  
+Direct3D에서는 HLSL(High-Level Shading Language)을 활용하여 각 셰이더 단계에서 실행할 프로그램을 작성할 수 있다.  
+
+**Pixel Shader Example**
+``` HLSL
+# HLSL Language
+float PixelShader() : SV_TARGET
+{
+	return float4(1.0f, 0.0f, 0.0f, 1.0f);
+}
+```
