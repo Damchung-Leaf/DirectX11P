@@ -117,7 +117,7 @@ Direct3D 동작에 대해서, 하위 객체들을 주로 이용한다.
 > UAV : Unordered Access View  
 
 디스플레이에서 렌더링 결과를 텍스처에 저장하고, 후처리 과정에 활용하는 구조는 다음과 같은 예시로 나타낼 수 있다.   
-이러한 과정은 같은 텍스처 자원이라도 생성 설정을 구성하면 렌더링 결과를 기록하는 대상과 셰이더를 읽는 대상으로 활용할 수 있음을 보인다.  
+이러한 과정은 같은 텍스처 자원이라도 생성 설정을 구성하면 렌더링 결과를 기록하는 대상과 셰이더에서 읽는 대상으로 활용할 수 있음을 보인다.  
 
 ```mermaid
 flowchart LR
@@ -148,10 +148,10 @@ flowchart TD
 	G["Rasterizer"]
 	H["Pixel Shader"]
 	I["Output Merger"]
-	J["Render Tartget"]
+	J["Render Target"]
 
 	A --> B
-	B -. 생락 가능 .-> F
+	B -. 생략 가능 .-> F
 	B --> C --> D --> E
 	E --> F
 	F --> G
@@ -181,7 +181,7 @@ Direct3D에서는 HLSL(High-Level Shading Language)을 활용하여 각 셰이�
 **Pixel Shader Example**
 ``` HLSL
 # HLSL Language
-float PixelShader() : SV_TARGET
+float4 PixelShader() : SV_TARGET
 {
 	return float4(1.0f, 0.0f, 0.0f, 1.0f);
 }
@@ -195,7 +195,7 @@ float PixelShader() : SV_TARGET
 | :--- | :--- | :--- |
 | API Version | 사용하는 그래픽스 인터페이스의 버전 | Direct3D 11 |
 | Feature Level | 장치가 보장하는 그래픽스 기능의 집합 | 11_0 |
-| Shader Langage | 셰이더를 작성하는 언어 | HLSL |
+| Shader Language | 셰이더를 작성하는 언어 | HLSL |
 | Shader Model | 셰이더가 지원하는 기능 및 명령의 규격 | 5.0 |
 | Shader Profile | 컴파일 대상 셰이더 단계와 모델 | vs_5_0, ps_5_0 |
 
@@ -207,4 +207,4 @@ float PixelShader() : SV_TARGET
 -> Direct3D 11의 기능 수준은 11_0에만 국한되지 않으며, 하위 버전의 경우, 해당 버전에 맞게 구성을 조정해야한다.  
 
 기능 수준은 특정 그래픽 기능의 지원 여부를 나타내는 것이므로, GPU의 성능 등급을 의미하지 않는다.  
--> 즉, 기능 수준이 높다고 하여, 더 높은 품질의 그래픽 연산 지원을 보장하지 않음을 의미함.
+-> 즉, 동일한 기능 수준을 지원하는 GPU에서도 렌더링 성능과 처리 시간은 서로 다를 수 있다.  
