@@ -186,3 +186,25 @@ float PixelShader() : SV_TARGET
 	return float4(1.0f, 0.0f, 0.0f, 1.0f);
 }
 ```
+<br></br>
+# 0.6 Feature Level
+
+컴퓨터 그래픽을 디스플레이하는 단계에서, API Version, Feature Level(기능 수준), Shader 등을 명확하게 구분하는 것이 중요하다.  
+
+| Component | Description | Example |
+| :--- | :--- | :--- |
+| API Version | 사용하는 그래픽스 인터페이스의 버전 | Direct3D 11 |
+| Feature Level | 장치가 보장하는 그래픽스 기능의 집합 | 11_0 |
+| Shader Langage | 셰이더를 작성하는 언어 | HLSL |
+| Shader Model | 셰이더가 지원하는 기능 및 명령의 규격 | 5.0 |
+| Shader Profile | 컴파일 대상 셰이더 단계와 모델 | vs_5_0, ps_5_0 |
+
+즉, 현재 활용하는 API와 그 기능 수준, 그리고 지원하는 언어 종류와 규격을 맞추지 않는다면,
+필요한 기능과 동작을 구성하거나 수행할 수 없다.  
+
+-> DirectX 12를 지원하는 GPU에서는 Direct3D 11도 지원하는 하위호환 지원이 가능하나,  
+&emsp; 반대로 DirectX 11을 지원하는 GPU에서는 Direct3D 12를 지원하지 않거나, 최적화에서 문제를 발생시킬 수 있다.  
+-> Direct3D 11의 기능 수준은 11_0에만 국한되지 않으며, 하위 버전의 경우, 해당 버전에 맞게 구성을 조정해야한다.  
+
+기능 수준은 특정 그래픽 기능의 지원 여부를 나타내는 것이므로, GPU의 성능 등급을 의미하지 않는다.  
+-> 즉, 기능 수준이 높다고 하여, 더 높은 품질의 그래픽 연산 지원을 보장하지 않음을 의미함.
