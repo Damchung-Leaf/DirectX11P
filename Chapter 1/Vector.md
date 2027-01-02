@@ -40,7 +40,7 @@ x, y, z축에 맞춰서 표현한다.
 $$
 e_{x} = (1, 0, 0), e_{y} = (0, 1, 0), e_{z} = (0, 0, 1)
 $$
-각 축의 값이 각각 (2, 1, -3)인 벡터 $\mathbf{v}$는 $2\mathbf{e}_{x}+\mathbf{e}_{y}-3\mathbf{e}_{z}$로 표현된다.
+각 축의 값이 각각 (2, 1, -3)인 벡터 $\mathbf{v}$는 $2\mathbf{e}_x+\mathbf{e}_y-3\mathbf{e}_z$로 표현된다.
 
 | Space | Center of Cube | Description |
 | :--- | :--- | :--- |
